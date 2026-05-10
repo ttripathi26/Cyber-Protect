@@ -62,7 +62,8 @@ def detect_email(text):
         return "⚠️ Test / Demo Email"
 
     # RANDOM SUSPICIOUS EMAILS
-    if len(username) > 12 and any(char.isdigit() for char in username):
+    digit_count = sum(c.isdigit() for c in username)
+    if len(username) > 18 and digit_count >= 5:
         return "⚠️ Random / Suspicious Email"
 
     # TOO MANY NUMBERS
@@ -1286,6 +1287,7 @@ Email Scanner
 <input
 id="emailInput"
 placeholder="Enter email address..."
+onkeypress="handleEmailEnter(event)"
 />
 
 <button onclick="scanEmail()">
@@ -1336,6 +1338,7 @@ URL Scanner
 <input
 id="urlInput"
 placeholder="Paste website URL..."
+onkeypress="handleURLEnter(event)"
 />
 
 <button onclick="scanURL()">
@@ -1451,6 +1454,25 @@ setTimeout(type, del ? 50 : 100);
 
 type();
 
+
+/* ENTER KEY SUPPORT */
+
+function handleEmailEnter(event){
+
+if(event.key === "Enter"){
+scanEmail();
+}
+
+}
+
+function handleURLEnter(event){
+
+if(event.key === "Enter"){
+scanURL();
+}
+
+}
+
 /* MOBILE MENU */
 
 function toggleMenu(){
@@ -1519,7 +1541,12 @@ document.getElementById("urlInput").value;
 let result =
 document.getElementById("urlResult");
 
-result.innerHTML = "Scanning...";
+result.style.display = "block";
+
+result.innerHTML = `
+<div class="loader"></div>
+<p style="margin-top:12px;">Scanning URL Security...</p>
+`;
 
 let res = await fetch("/scan-url",{
 
@@ -1537,6 +1564,8 @@ let data = await res.json();
 
 result.style.display = "block";
 
+setTimeout(() => {
+
 result.innerHTML = data.result;
 
 if(data.result.includes("✅")){
@@ -1544,6 +1573,8 @@ result.style.color = "#4ade80";
 }else{
 result.style.color = "#facc15";
 }
+
+}, 1800);
 
 }
 
