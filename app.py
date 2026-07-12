@@ -748,7 +748,8 @@ font-size:32px;
 
 /* INPUTS */
 
-input{
+input,
+textarea{
 width:100%;
 padding:18px;
 margin-top:15px;
@@ -757,9 +758,12 @@ border:1px solid rgba(255,255,255,0.1);
 background:rgba(255,255,255,0.05);
 color:white;
 outline:none;
+font-family:"Sora",sans-serif;
+resize:none;
 }
 
-input::placeholder{
+input::placeholder,
+textarea::placeholder{
 color:rgba(255,255,255,0.45);
 }
 
@@ -1389,11 +1393,23 @@ CyberProtect helps identify these threats instantly using intelligent pattern an
 Contact
 </h2>
 
-<input id="name" placeholder="Your Name"/>
+<input
+id="name"
+type="text"
+placeholder="Your Name"
+/>
 
-<input id="email" placeholder="Your Email"/>
+<input
+id="userEmail"
+type="email"
+placeholder="Your Email"
+/>
 
-<input id="message" placeholder="Your Message"/>
+<textarea
+id="message"
+placeholder="Your Message"
+rows="5">
+</textarea>
 
 <button onclick="sendMessage()">
 Send Message
@@ -1580,22 +1596,66 @@ result.style.color = "#facc15";
 
 /* CONTACT */
 
-async function sendMessage(){
+async function sendMessage() {
 
-let result =
-document.getElementById("contactResult");
+    const name = document.getElementById("name").value.trim();
+    const userEmail = document.getElementById("userEmail").value.trim();
+    const message = document.getElementById("message").value.trim();
 
-result.innerHTML = "Sending...";
+    const result = document.getElementById("contactResult");
 
-setTimeout(() => {
+    if (name === "" || userEmail === "" || message === "") {
 
-result.innerHTML = "Message received ✅";
-result.style.color = "#4ade80";
+        result.style.display = "block";
+        result.style.color = "#facc15";
+        result.innerHTML = "Please fill all fields.";
 
-}, 1000);
+        return;
+    }
+
+    result.style.display = "block";
+    result.style.color = "#ffffff";
+    result.innerHTML = "Sending...";
+
+    emailjs.send(
+        "cyberprotect",
+        "template_83smypp",
+        {
+            from_name: name,
+            from_email: userEmail,
+            message: message
+        },
+        "0wzEFNkbfhikXN6li"
+    )
+    .then(function () {
+
+        result.style.color = "#4ade80";
+        result.innerHTML = "✅ Message Sent Successfully!";
+
+        document.getElementById("name").value = "";
+        document.getElementById("userEmail").value = "";
+        document.getElementById("message").value = "";
+
+    })
+    .catch(function (error) {
+
+        console.error(error);
+
+        result.style.color = "#ef4444";
+        result.innerHTML = "❌ " + error.text;
+
+    });
 
 }
 
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+
+<script>
+emailjs.init({
+    publicKey: "0wzEFNkbfhikXN6li",
+});
 </script>
 
 </body>
